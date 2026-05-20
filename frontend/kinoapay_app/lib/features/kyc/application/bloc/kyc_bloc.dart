@@ -42,7 +42,20 @@ class KycBloc extends Bloc<KycEvent, KycState> {
     Emitter<KycState> emit,
   ) {
     final current = state;
+    // Premier selfie capturé.
     if (current is KycDocumentPhotoCaptured) {
+      emit(KycReadyToSubmit(
+        documentType: current.documentType,
+        documentImagePath: current.documentImagePath,
+        selfieImagePath: event.imagePath,
+      ));
+      return;
+    }
+    // Re-capture du selfie : on remplace l'image précédente par la nouvelle.
+    // Sans cette branche, la soumission utilisait silencieusement l'ancien
+    // selfie alors que l'UI affichait le nouveau, ce qui faisait échouer
+    // la vérification d'identité côté backend.
+    if (current is KycReadyToSubmit) {
       emit(KycReadyToSubmit(
         documentType: current.documentType,
         documentImagePath: current.documentImagePath,
