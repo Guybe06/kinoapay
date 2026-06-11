@@ -48,6 +48,17 @@ class KycBloc extends Bloc<KycEvent, KycState> {
         documentImagePath: current.documentImagePath,
         selfieImagePath: event.imagePath,
       ));
+      return;
+    }
+    // Retake : l'utilisateur reprend le selfie depuis l'écran de confirmation.
+    // Sans ce branchement, le nouveau chemin était silencieusement ignoré et
+    // le selfie initial finissait soumis au backend KYC.
+    if (current is KycReadyToSubmit) {
+      emit(KycReadyToSubmit(
+        documentType: current.documentType,
+        documentImagePath: current.documentImagePath,
+        selfieImagePath: event.imagePath,
+      ));
     }
   }
 
