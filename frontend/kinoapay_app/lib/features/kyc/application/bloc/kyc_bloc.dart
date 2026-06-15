@@ -48,6 +48,16 @@ class KycBloc extends Bloc<KycEvent, KycState> {
         documentImagePath: current.documentImagePath,
         selfieImagePath: event.imagePath,
       ));
+    } else if (current is KycReadyToSubmit) {
+      // L'utilisateur a tapé "Reprendre" après une première capture : sans cette
+      // branche, le selfie d'origine resterait verrouillé dans l'état et serait
+      // soumis au backend à la place du nouveau (corruption silencieuse du
+      // dossier KYC).
+      emit(KycReadyToSubmit(
+        documentType: current.documentType,
+        documentImagePath: current.documentImagePath,
+        selfieImagePath: event.imagePath,
+      ));
     }
   }
 
